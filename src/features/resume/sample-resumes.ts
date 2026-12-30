@@ -1,4 +1,4 @@
-import type { ResumeCvData } from '@/types';
+import type { ResumeCvData } from './types';
 
 export const SAMPLE_RESUME_PRESETS: Record<string, ResumeCvData> = {
   software_engineer: {

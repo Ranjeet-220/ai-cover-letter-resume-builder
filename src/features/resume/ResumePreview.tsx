@@ -1,8 +1,8 @@
 'use client';
 
 import React, { useRef } from 'react';
-import type { ResumeCvData } from '@/types';
-import { type ResumeTemplateId, getResumeTemplateById } from '@/lib/resumeTemplates';
+import type { ResumeCvData } from './types';
+import { type ResumeTemplateId, getResumeTemplateById } from './resumeTemplates';
 
 function PrintableResumeContent({
   data,
@@ -401,7 +401,7 @@ function PrintableResumeContent({
         }`}
       >
         {/* Centered Executive Header */}
-        <div className="text-center border-b-2 border-black pb-4 space-y-1">
+        <div className="text-center space-y-1">
           {data.photoUrl && (
             <div className="flex justify-center mb-2">
               <img src={data.photoUrl} alt="Candidate Profile" className="w-16 h-16 rounded-full object-cover border-2 border-black shadow-sm" />

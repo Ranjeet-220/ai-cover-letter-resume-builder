@@ -104,7 +104,10 @@ Open [http://localhost:3000](http://localhost:3000) with your browser.
 
 ## Project Structure
 
-The app uses feature folders, shared UI, and server-only API handlers. See [docs/architecture.md](docs/architecture.md) for the folder map, dependency rules, and remaining architectural limitations.
+- `src/app` contains the Next.js pages, root layout, and API endpoints. Each endpoint is implemented in its own `route.ts`.
+- `src/features` groups code by workflow. For example, `resume` contains the builder, preview, templates, and sample data, while `workspace` contains the shell and navigation.
+- `src/components/ui` contains reusable UI such as toasts and error states.
+- `src/lib` contains shared code such as persistence, usage tracking, and ATS scoring. Shared server request validation lives in `src/server/validation.ts`.
 
 ## API Routes
 

@@ -1,0 +1,235 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>CoverCraft AI Studio | Project Architecture</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --ink: #19282f;
+      --muted: #465860;
+      --paper: #f2f6f4;
+      --line: #ccd9d4;
+      --accent: #176352;
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: var(--paper);
+      color: var(--ink);
+      font: 1rem/1.55 system-ui, sans-serif;
+    }
+
+    main { width: min(68rem, 100% - 2.5rem); margin: 0 auto; padding: 3rem 0; }
+    header { padding-bottom: 1.5rem; border-bottom: 1px solid var(--line); }
+    .project { margin: 0; color: var(--accent); font-weight: 750; }
+    h1 { margin: .15rem 0 .5rem; font-size: clamp(2.1rem, 6vw, 4rem); line-height: 1.05; }
+    h2 { margin: 0 0 .75rem; font-size: 1.35rem; }
+    h3 { margin: 0 0 .2rem; font-size: 1.05rem; }
+    p { margin: 0; }
+    header p:last-child { max-width: 62ch; color: var(--muted); }
+    section { margin-top: 1.65rem; }
+    figure { margin: 0; }
+    figcaption { margin-top: .65rem; color: var(--muted); }
+
+    .flow {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr) auto minmax(0, 1fr);
+      gap: .7rem;
+      align-items: stretch;
+    }
+
+    .card {
+      min-width: 0;
+      padding: 1rem;
+      border: 1px solid var(--line);
+      border-radius: .8rem;
+      background: #fff;
+    }
+
+    .card p { color: var(--muted); }
+    .card .stack { margin-bottom: .45rem; color: var(--accent); font-size: .88rem; font-weight: 700; }
+    .arrow { align-self: center; color: var(--accent); font-size: 1.4rem; }
+    .arrow::before { content: "→"; }
+    .return { margin: .75rem 0 0; color: var(--muted); }
+    .support { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .75rem; margin-top: .85rem; }
+    code { font-size: .9em; overflow-wrap: anywhere; }
+    .sequence { margin: 0; padding: 0; list-style: none; }
+    .sequence li {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 2fr) minmax(0, 1fr);
+      align-items: center;
+      gap: .65rem;
+      padding: .65rem .2rem;
+      text-align: center;
+    }
+    .sequence li + li { border-top: 1px solid var(--line); }
+    .actor { font-size: .9rem; font-weight: 700; }
+    .message { color: var(--muted); font-size: .87rem; }
+    .message span { display: block; color: var(--accent); font-size: 1.15rem; line-height: 1; }
+    .branch { margin-top: .9rem; }
+    .branch p + p { margin-top: .45rem; }
+    .examples { margin-top: .9rem; }
+    pre {
+      margin: .6rem 0 0;
+      padding: .8rem;
+      border-radius: .55rem;
+      background: #1b2e35;
+      color: #eef8f4;
+      font-size: .86rem;
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
+    }
+    .viva { padding: 1rem 1.15rem; border-left: .3rem solid var(--accent); background: #e3eee9; }
+    blockquote { margin: 0; max-width: 80ch; }
+
+    @media (max-width: 46rem) {
+      main { padding: 1.75rem 0; }
+      .flow, .support { grid-template-columns: 1fr; }
+      .arrow { justify-self: center; line-height: 1; }
+      .arrow::before { content: "↓"; }
+    }
+
+    @media print {
+      body { background: #fff; }
+      main { width: 100%; padding: 0; }
+      section, .card { break-inside: avoid; }
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <header>
+      <p class="project">CoverCraft AI Studio</p>
+      <h1>Project architecture</h1>
+      <p>A full-stack web application for tailoring cover letters and resumes to job descriptions and tracking applications.</p>
+    </header>
+
+    <section aria-labelledby="architecture-heading">
+      <h2 id="architecture-heading">Where each part runs</h2>
+      <div class="flow">
+        <article class="card">
+          <h3>Browser workspace</h3>
+          <p class="stack">React · TypeScript · Tailwind CSS</p>
+          <p>Collects the resume, job description, tone, and length. Displays the draft in an editor for review, saving, or export.</p>
+        </article>
+        <span class="arrow" aria-hidden="true"></span>
+        <article class="card">
+          <h3>Next.js backend</h3>
+          <p class="stack"><code>POST /api/generate</code></p>
+          <p>Validates the request, builds the prompt, and calls the AI provider. A built-in template can produce a basic draft if AI generation is unavailable.</p>
+        </article>
+        <span class="arrow" aria-hidden="true"></span>
+        <article class="card">
+          <h3>AI provider</h3>
+          <p class="stack">Google Gemini · Optional Claude</p>
+          <p>Generates a draft from the prompt and sends it back to the backend.</p>
+        </article>
+      </div>
+      <p class="return">The backend returns the draft as JSON to the browser editor.</p>
+
+      <div class="support">
+        <article class="card">
+          <h3>Storage and sign-in</h3>
+          <p>The browser uses <code>localStorage</code> for saved cover letters and resume profiles. Supabase adds sign-in and cloud sync when configured.</p>
+        </article>
+        <article class="card">
+          <h3>ATS match analysis</h3>
+          <p>The analyzer compares the resume with the job description using Gemini or a built-in keyword-matching algorithm. It shows an estimated score and matched and missing keywords.</p>
+        </article>
+      </div>
+    </section>
+
+    <section aria-labelledby="sequence-heading">
+      <h2 id="sequence-heading">Cover-letter request sequence</h2>
+      <figure>
+        <div class="card">
+          <ol class="sequence">
+            <li><strong class="actor">Browser</strong><span class="message"><code>POST /api/generate</code><span aria-hidden="true">⟶</span>Resume, job details, tone, length</span><strong class="actor">API</strong></li>
+            <li><strong class="actor">API</strong><span class="message">Validate input and send prompt<span aria-hidden="true">⟶</span></span><strong class="actor">AI provider</strong></li>
+            <li><strong class="actor">AI provider</strong><span class="message">Return draft text<span aria-hidden="true">⟶</span></span><strong class="actor">API</strong></li>
+            <li><strong class="actor">API</strong><span class="message">Return HTTP 200 and draft JSON<span aria-hidden="true">⟶</span></span><strong class="actor">Browser editor</strong></li>
+          </ol>
+        </div>
+        <figcaption>The prompt asks the model to connect the candidate’s experience to the job requirements and avoid inventing qualifications.</figcaption>
+      </figure>
+      <div class="support branch">
+        <article class="card">
+          <h3>Missing resume or job description</h3>
+          <p>The API returns HTTP 400 before contacting an AI provider.</p>
+        </article>
+        <article class="card">
+          <h3>AI generation unavailable</h3>
+          <p>If Claude was selected and fails, the API can try Gemini when configured. If neither produces a draft, a built-in template supplies one and the API returns HTTP 200.</p>
+        </article>
+      </div>
+    </section>
+
+    <section aria-labelledby="storage-heading">
+      <h2 id="storage-heading">What happens when you save</h2>
+      <figure>
+        <div class="flow">
+          <article class="card"><h3>Click Save</h3><p>The editor passes the cover letter to the storage module.</p></article>
+          <span class="arrow" aria-hidden="true"></span>
+          <article class="card"><h3>Write to the browser</h3><p><code>localStorage</code> keeps the letter on this device.</p></article>
+          <span class="arrow" aria-hidden="true"></span>
+          <article class="card"><h3>Attempt cloud sync</h3><p>When configured, Supabase receives the new or updated letter.</p></article>
+        </div>
+        <figcaption>If cloud sync fails, the local copy is still available.</figcaption>
+      </figure>
+    </section>
+
+    <section aria-labelledby="logs-heading">
+      <h2 id="logs-heading">Sample logs and API responses</h2>
+      <p>These examples show what to look for in the browser’s Network tab and the server console. Response bodies are abbreviated.</p>
+      <div class="support examples">
+        <article class="card">
+          <h3>Gemini generates a draft</h3>
+          <pre><code>Network   POST /api/generate → 200</code></pre>
+          <pre><code>{
+  "success": true,
+  "generatedWith": "gemini-3.1-flash-lite",
+  "coverLetter": "I built a React dashboard…"
+}</code></pre>
+        </article>
+        <article class="card">
+          <h3>A template supplies the draft</h3>
+          <pre><code>Server    Gemini API generation failed,
+          falling back: [provider error]
+Network   POST /api/generate → 200</code></pre>
+          <pre><code>{
+  "success": true,
+  "generatedWith": "fallback"
+}</code></pre>
+        </article>
+        <article class="card">
+          <h3>Required input is missing</h3>
+          <pre><code>Network   POST /api/generate → 400</code></pre>
+          <pre><code>{
+  "success": false,
+  "error": "Both resume and jobDescription are required."
+}</code></pre>
+        </article>
+        <article class="card">
+          <h3>ATS uses keyword matching</h3>
+          <pre><code>Network   POST /api/match-score → 200</code></pre>
+          <pre><code>{
+  "success": true,
+  "method": "fallback",
+  "score": 72,
+  "matchedKeywords": ["React"],
+  "missingKeywords": ["TypeScript"]
+}</code></pre>
+        </article>
+      </div>
+    </section>
+
+    <section class="viva" aria-labelledby="viva-heading">
+      <h2 id="viva-heading">What did you build yourself?</h2>
+      <blockquote>“I built the workflow that connects the editor, API routes, prompt design, fallback logic, and storage. A pre-trained AI model writes the draft from the resume and job description that the application sends it.”</blockquote>
+    </section>
+  </main>
+</body>
+</html>

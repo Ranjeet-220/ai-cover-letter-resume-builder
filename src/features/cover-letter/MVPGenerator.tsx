@@ -16,11 +16,11 @@ import {
   incrementUsageCount,
   isProUser,
 } from '@/lib/usage';
-import { AuthBillingModal } from '@/features/billing/components/AuthBillingModal';
-import { ApiSettingsModal } from '@/features/settings/components/ApiSettingsModal';
-import { ColdEmailModal } from '@/features/cover-letter/components/ColdEmailModal';
-import { JobUrlImporter, ImportedJobData } from '@/features/job-match/components/JobUrlImporter';
-import { AtsMatchAnalyzer } from '@/features/job-match/components/AtsMatchAnalyzer';
+import { AuthBillingModal } from '@/features/billing/AuthBillingModal';
+import { ApiSettingsModal } from '@/features/settings/ApiSettingsModal';
+import { ColdEmailModal } from './ColdEmailModal';
+import { JobUrlImporter, ImportedJobData } from '@/features/job-match/JobUrlImporter';
+import { AtsMatchAnalyzer } from '@/features/job-match/AtsMatchAnalyzer';
 import { calculateAtsMatchScore, weaveKeywordIntoText, AtsAnalysisResult } from '@/lib/atsUtils';
 import { useToast } from '@/components/ui/Toast';
 import { ErrorAlert } from '@/components/ui/ErrorAlert';

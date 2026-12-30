@@ -16,7 +16,7 @@ import {
 } from 'lucide-react';
 import { getFreeGenerationsRemaining, isProUser } from '@/lib/usage';
 
-import type { AppStep } from '@/features/workspace/types';
+import type { AppStep } from './types';
 
 interface SidebarProps {
   activeStep: AppStep;

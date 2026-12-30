@@ -5,11 +5,9 @@ import React, { useState, useEffect, useRef } from 'react';
 import {
   Sparkles,
   Plus,
-  Trash2,
   Download,
   Zap,
   FileText,
-  Briefcase,
   User,
   Wand2,
   Cpu,
@@ -24,16 +22,17 @@ import {
   ChevronUp,
   Globe,
 } from 'lucide-react';
-import { WorkExperienceItem, ResumeCvData } from '@/types/index';
+import type { ResumeCvData } from './types';
 import { canGenerate, incrementUsageCount, isProUser } from '@/lib/usage';
-import { AuthBillingModal } from '@/features/billing/components/AuthBillingModal';
-import { ApiSettingsModal } from '@/features/settings/components/ApiSettingsModal';
-import { ResumeTemplateSelector } from '@/features/resume/components/ResumeTemplateSelector';
-import { ResumeTemplateId, getResumeTemplateById } from '@/lib/resumeTemplates';
+import { AuthBillingModal } from '@/features/billing/AuthBillingModal';
+import { ApiSettingsModal } from '@/features/settings/ApiSettingsModal';
+import { ResumeTemplateSelector } from './ResumeTemplateSelector';
+import { getResumeTemplateById, type ResumeTemplateId } from './resumeTemplates';
 import { useToast } from '@/components/ui/Toast';
 
-import { SAMPLE_RESUME_PRESETS } from '../data/sample-resumes';
-import { FormattedPrintableResume } from '@/features/resume/components/ResumePreview';
+import { SAMPLE_RESUME_PRESETS } from './sample-resumes';
+import { FormattedPrintableResume } from './ResumePreview';
+import { WorkExperienceSection } from './WorkExperienceSection';
 
 export function ResumeBuilder() {
   const { showToast } = useToast();
@@ -309,52 +308,6 @@ export function ResumeBuilder() {
     } finally {
       setEnhancingBulletId(null);
     }
-  };
-
-  const handleAddExperience = () => {
-    const newExp: WorkExperienceItem = {
-      id: `exp-${Date.now()}`,
-      company: 'New Company',
-      role: 'Role Title',
-      location: 'City, State',
-      startDate: '2023',
-      endDate: 'Present',
-      bullets: ['Led cross-functional initiatives driving key operational outcomes.'],
-    };
-    setResumeData((prev) => ({ ...prev, experiences: [...prev.experiences, newExp] }));
-  };
-
-  const handleAddBullet = (expId: string) => {
-    setResumeData((prev) => ({
-      ...prev,
-      experiences: prev.experiences.map((exp) => {
-        if (exp.id === expId) {
-          return { ...exp, bullets: [...exp.bullets, 'New impact bullet point...'] };
-        }
-        return exp;
-      }),
-    }));
-  };
-
-  const handleRemoveBullet = (expId: string, bulletIdx: number) => {
-    setResumeData((prev) => ({
-      ...prev,
-      experiences: prev.experiences.map((exp) => {
-        if (exp.id === expId) {
-          const updatedBullets = exp.bullets.filter((_, idx) => idx !== bulletIdx);
-          return { ...exp, bullets: updatedBullets };
-        }
-        return exp;
-      }),
-    }));
-    showToast('Bullet Removed', 'Removed bullet point from experience.');
-  };
-
-  const handleRemoveExperience = (expId: string) => {
-    setResumeData((prev) => ({
-      ...prev,
-      experiences: prev.experiences.filter((exp) => exp.id !== expId),
-    }));
   };
 
   const handleExportPdf = async () => {
@@ -713,203 +666,14 @@ export function ResumeBuilder() {
               />
             </div>
 
-            {/* 3. Work Experience */}
-            <div className="bg-zinc-950/70 border border-zinc-800/80 rounded-2xl p-5 shadow-lg space-y-4">
-              <div className="flex flex-wrap items-center justify-between gap-3 border-b border-zinc-800/80 pb-3">
-                <div className="flex items-center gap-2">
-                  <div className="w-7 h-7 rounded-lg bg-zinc-900 flex items-center justify-center text-zinc-300 border border-zinc-800">
-                    <Briefcase className="w-4 h-4 text-sky-400" />
-                  </div>
-                  <div>
-                    <div className="flex items-center gap-2">
-                      <h3 className="text-sm font-semibold text-white">Work Experience</h3>
-                      <span className="text-[10px] font-mono font-medium px-2 py-0.5 rounded-full bg-zinc-900 border border-zinc-800 text-zinc-400">
-                        {resumeData.experiences.length}
-                      </span>
-                    </div>
-                  </div>
-                </div>
-                <button
-                  type="button"
-                  onClick={handleAddExperience}
-                  className="px-3 py-1.5 rounded-xl bg-zinc-900 hover:bg-zinc-800 text-white text-xs font-semibold border border-zinc-700 transition flex items-center gap-1.5 cursor-pointer shadow-sm"
-                >
-                  <Plus className="w-3.5 h-3.5" />
-                  <span>Add Position</span>
-                </button>
-              </div>
-
-              {/* Experience Items */}
-              <div className="space-y-4">
-                {resumeData.experiences.map((exp, expIdx) => (
-                  <div
-                    key={exp.id}
-                    className="p-4 rounded-xl bg-zinc-900/50 border border-zinc-800/80 space-y-3.5 transition hover:border-zinc-700/80"
-                  >
-                    <div className="flex items-center justify-between">
-                      <span className="text-xs font-semibold text-zinc-300">
-                        #{expIdx + 1} {exp.role || 'Position'} {exp.company ? `at ${exp.company}` : ''}
-                      </span>
-                      <button
-                        type="button"
-                        onClick={() => handleRemoveExperience(exp.id)}
-                        className="flex items-center gap-1 px-2 py-1 rounded-lg text-xs text-zinc-400 hover:text-rose-400 hover:bg-rose-500/10 transition cursor-pointer"
-                        title="Remove this position"
-                      >
-                        <Trash2 className="w-3.5 h-3.5" />
-                        <span className="text-[11px]">Remove</span>
-                      </button>
-                    </div>
-
-                    {/* Company & Role */}
-                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                      <div>
-                        <label className="block text-[11px] font-medium text-zinc-300 mb-1">Company / Organization *</label>
-                        <input
-                          type="text"
-                          placeholder="e.g. Stripe Tech Solutions"
-                          value={exp.company}
-                          onChange={(e) => {
-                            const val = e.target.value;
-                            setResumeData((prev) => ({
-                              ...prev,
-                              experiences: prev.experiences.map((x) => (x.id === exp.id ? { ...x, company: val } : x)),
-                            }));
-                          }}
-                          className="w-full px-3 py-1.5 rounded-lg bg-zinc-950/80 border border-zinc-800 text-white text-xs placeholder-zinc-500 focus:outline-none focus:border-zinc-500"
-                        />
-                      </div>
-                      <div>
-                        <label className="block text-[11px] font-medium text-zinc-300 mb-1">Job Title / Role *</label>
-                        <input
-                          type="text"
-                          placeholder="e.g. Senior Full-Stack Engineer"
-                          value={exp.role}
-                          onChange={(e) => {
-                            const val = e.target.value;
-                            setResumeData((prev) => ({
-                              ...prev,
-                              experiences: prev.experiences.map((x) => (x.id === exp.id ? { ...x, role: val } : x)),
-                            }));
-                          }}
-                          className="w-full px-3 py-1.5 rounded-lg bg-zinc-950/80 border border-zinc-800 text-white text-xs placeholder-zinc-500 focus:outline-none focus:border-zinc-500"
-                        />
-                      </div>
-                    </div>
-
-                    {/* Location & Dates */}
-                    <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-                      <div>
-                        <label className="block text-[11px] font-medium text-zinc-300 mb-1">Location</label>
-                        <input
-                          type="text"
-                          placeholder="San Francisco, CA"
-                          value={exp.location || ''}
-                          onChange={(e) => {
-                            const val = e.target.value;
-                            setResumeData((prev) => ({
-                              ...prev,
-                              experiences: prev.experiences.map((x) => (x.id === exp.id ? { ...x, location: val } : x)),
-                            }));
-                          }}
-                          className="w-full px-3 py-1.5 rounded-lg bg-zinc-950/80 border border-zinc-800 text-white text-xs placeholder-zinc-500 focus:outline-none focus:border-zinc-500"
-                        />
-                      </div>
-                      <div>
-                        <label className="block text-[11px] font-medium text-zinc-300 mb-1">Start Date</label>
-                        <input
-                          type="text"
-                          placeholder="Jan 2022"
-                          value={exp.startDate || ''}
-                          onChange={(e) => {
-                            const val = e.target.value;
-                            setResumeData((prev) => ({
-                              ...prev,
-                              experiences: prev.experiences.map((x) => (x.id === exp.id ? { ...x, startDate: val } : x)),
-                            }));
-                          }}
-                          className="w-full px-3 py-1.5 rounded-lg bg-zinc-950/80 border border-zinc-800 text-white text-xs placeholder-zinc-500 focus:outline-none focus:border-zinc-500"
-                        />
-                      </div>
-                      <div>
-                        <label className="block text-[11px] font-medium text-zinc-300 mb-1">End Date</label>
-                        <input
-                          type="text"
-                          placeholder="Present"
-                          value={exp.endDate || ''}
-                          onChange={(e) => {
-                            const val = e.target.value;
-                            setResumeData((prev) => ({
-                              ...prev,
-                              experiences: prev.experiences.map((x) => (x.id === exp.id ? { ...x, endDate: val } : x)),
-                            }));
-                          }}
-                          className="w-full px-3 py-1.5 rounded-lg bg-zinc-950/80 border border-zinc-800 text-white text-xs placeholder-zinc-500 focus:outline-none focus:border-zinc-500"
-                        />
-                      </div>
-                    </div>
-
-                    {/* Bullet Points */}
-                    <div className="space-y-2 pt-1 border-t border-zinc-800/60">
-                      <div className="flex items-center justify-between">
-                        <label className="text-[11px] font-medium text-zinc-400">Bullet Points & Impact</label>
-                        <button
-                          type="button"
-                          onClick={() => handleAddBullet(exp.id)}
-                          className="text-xs text-zinc-300 hover:text-white flex items-center gap-1 transition cursor-pointer"
-                        >
-                          <Plus className="w-3 h-3" /> Add bullet
-                        </button>
-                      </div>
-
-                      {exp.bullets.map((b, bulletIdx) => (
-                        <div key={bulletIdx} className="flex flex-col sm:flex-row gap-2 sm:items-start">
-                          <textarea
-                            rows={2}
-                            value={b}
-                            onChange={(e) => {
-                              const val = e.target.value;
-                              setResumeData((prev) => ({
-                                ...prev,
-                                experiences: prev.experiences.map((x) => {
-                                  if (x.id === exp.id) {
-                                    const nb = [...x.bullets];
-                                    nb[bulletIdx] = val;
-                                    return { ...x, bullets: nb };
-                                  }
-                                  return x;
-                                }),
-                              }));
-                            }}
-                            className="w-full sm:flex-1 p-2 rounded-lg bg-zinc-950/80 border border-zinc-800 text-zinc-200 text-xs leading-relaxed resize-y focus:outline-none focus:border-zinc-500"
-                          />
-                          <div className="flex items-center gap-1.5 self-end sm:self-start">
-                            <button
-                              type="button"
-                              onClick={() => handleEnhanceBullet(exp.id, bulletIdx)}
-                              disabled={enhancingBulletId === `${exp.id}-${bulletIdx}`}
-                              className="px-2.5 py-1.5 rounded-lg gradient-btn text-[11px] font-semibold transition flex items-center gap-1 cursor-pointer disabled:opacity-50 shadow-sm"
-                              title="Enhance with Google XYZ formula (Accomplished [X] by [Y] resulting in [Z])"
-                            >
-                              <Zap className="w-3 h-3 text-white" />
-                              <span>{enhancingBulletId === `${exp.id}-${bulletIdx}` ? 'Enhancing...' : 'AI Metric'}</span>
-                            </button>
-                            <button
-                              type="button"
-                              onClick={() => handleRemoveBullet(exp.id, bulletIdx)}
-                              className="p-1.5 rounded-lg bg-zinc-950/80 hover:bg-zinc-800 text-zinc-400 hover:text-rose-400 border border-zinc-800 transition cursor-pointer"
-                              title="Delete bullet point"
-                            >
-                              <Trash2 className="w-3.5 h-3.5" />
-                            </button>
-                          </div>
-                        </div>
-                      ))}
-                    </div>
-                  </div>
-                ))}
-              </div>
-            </div>
+            <WorkExperienceSection
+              experiences={resumeData.experiences}
+              updateExperiences={(update) =>
+                setResumeData((previous) => ({ ...previous, experiences: update(previous.experiences) }))
+              }
+              onEnhanceBullet={handleEnhanceBullet}
+              enhancingBulletId={enhancingBulletId}
+            />
 
             {/* 4. Education */}
             <div className="bg-zinc-950/70 border border-zinc-800/80 rounded-2xl p-5 shadow-lg space-y-3">

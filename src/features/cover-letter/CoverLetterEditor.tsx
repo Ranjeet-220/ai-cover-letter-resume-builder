@@ -1,5 +1,5 @@
 'use client';
-/* eslint-disable react-hooks/set-state-in-effect, @typescript-eslint/no-explicit-any */
+/* eslint-disable react-hooks/set-state-in-effect */
 
 import React, { useState, useRef, useEffect } from 'react';
 import {
@@ -18,17 +18,16 @@ import {
   Save,
   Loader2,
 } from 'lucide-react';
-import { CoverLetter, ResumeProfile } from '@/types/index';
-import { saveCoverLetter, ApplicationStatus } from '@/lib/storage';
-import { ColdEmailModal } from '@/features/cover-letter/components/ColdEmailModal';
-import { AtsMatchAnalyzer } from '@/features/job-match/components/AtsMatchAnalyzer';
+import { saveCoverLetter, type CoverLetterRecord, type ResumeProfile } from '@/lib/storage';
+import { ColdEmailModal } from './ColdEmailModal';
+import { AtsMatchAnalyzer } from '@/features/job-match/AtsMatchAnalyzer';
 import { calculateAtsMatchScore, weaveKeywordIntoText, AtsAnalysisResult } from '@/lib/atsUtils';
 import { useToast } from '@/components/ui/Toast';
 
 interface CoverLetterEditorProps {
-  initialLetter?: CoverLetter | null;
-  activeProfile?: ResumeProfile | null;
-  onSave?: (letter: CoverLetter) => void;
+  initialLetter?: CoverLetterRecord | null;
+  activeProfile?: Pick<ResumeProfile, 'fullName' | 'email' | 'phone'> | null;
+  onSave?: (letter: CoverLetterRecord) => void;
 }
 
 export function CoverLetterEditor({
@@ -40,9 +39,8 @@ export function CoverLetterEditor({
     initialLetter?.content ||
       `Dear Hiring Manager,\n\nI am writing to express my strong interest in the role at your company. With my background in software development and technical leadership, I am confident in my ability to deliver immediate value to your team.\n\nSincerely,\nCandidate Name`
   );
-  const [company, setCompany] = useState(initialLetter?.targetCompany || 'Acme Corp');
+  const [company, setCompany] = useState(initialLetter?.company || 'Acme Corp');
   const [jobTitle, setJobTitle] = useState(initialLetter?.jobTitle || 'Senior Developer');
-  const [tone, setTone] = useState(initialLetter?.tone || 'professional');
 
   const [viewMode, setViewMode] = useState<'split' | 'edit' | 'paper'>('split');
   const [isImproving, setIsImproving] = useState(false);
@@ -68,9 +66,8 @@ export function CoverLetterEditor({
       loadedLetterIdRef.current = letterId;
       if (initialLetter) {
         setContent(initialLetter.content);
-        setCompany(initialLetter.targetCompany);
+        setCompany(initialLetter.company);
         setJobTitle(initialLetter.jobTitle);
-        setTone(initialLetter.tone);
       }
     }
   }, [initialLetter]);
@@ -156,42 +153,25 @@ export function CoverLetterEditor({
   };
 
   const handleSave = async () => {
-    const currentAts = calculateAtsMatchScore(content, jobDescription, jobTitle);
+    const { score } = calculateAtsMatchScore(content, jobDescription, jobTitle);
 
-    const letterToSave: CoverLetter = {
+    const letterToSave: CoverLetterRecord = {
       id: initialLetter?.id || `letter-${Date.now()}`,
       title: `${jobTitle} at ${company}`,
-      targetCompany: company,
+      company,
       jobTitle,
-      jobDescription: jobDescription,
-      tone: tone as any,
-      length: 'standard',
+      jobDescription,
       content,
-      matchScore: currentAts.score,
-      missingKeywords: currentAts.missingKeywords,
-      status: initialLetter?.status || 'draft',
+      matchScore: score,
+      status: initialLetter?.status ?? 'Draft',
       createdAt: initialLetter?.createdAt || new Date().toISOString(),
       updatedAt: new Date().toISOString(),
       resumeProfileId: initialLetter?.resumeProfileId,
     };
 
     try {
-      await saveCoverLetter({
-        id: letterToSave.id,
-        title: letterToSave.title,
-        company: letterToSave.targetCompany,
-        jobTitle: letterToSave.jobTitle,
-        jobDescription: letterToSave.jobDescription,
-        content: letterToSave.content,
-        status: letterToSave.status
-          ? (letterToSave.status.charAt(0).toUpperCase() + letterToSave.status.slice(1) as ApplicationStatus)
-          : 'Draft',
-        matchScore: letterToSave.matchScore,
-        createdAt: letterToSave.createdAt,
-        updatedAt: letterToSave.updatedAt,
-        resumeProfileId: letterToSave.resumeProfileId,
-      });
-      if (onSave) onSave(letterToSave);
+      await saveCoverLetter(letterToSave);
+      onSave?.(letterToSave);
       showToast('Draft Saved', 'Cover letter saved successfully.');
     } catch (err) {
       console.error(err);

@@ -1,4 +1,4 @@
-import { Workspace } from '@/features/workspace/components/Workspace';
+import { Workspace } from '@/features/workspace/Workspace';
 
 export default function Home() {
   return <Workspace />;

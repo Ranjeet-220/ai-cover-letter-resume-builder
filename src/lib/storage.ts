@@ -15,7 +15,7 @@ export function normalizeStatus(value: unknown): ApplicationStatus {
   return 'Draft';
 }
 
-export interface CoverLetter {
+export interface CoverLetterRecord {
   id: string;
   _pendingSync?: boolean;
   title: string;
@@ -88,7 +88,7 @@ const DEFAULT_RESUME_PROFILES: ResumeProfile[] = [
   }
 ];
 
-const DEFAULT_COVER_LETTERS: CoverLetter[] = [
+const DEFAULT_COVER_LETTERS: CoverLetterRecord[] = [
   {
     id: 'letter-1',
     title: 'Lead Frontend Developer - Stripe',
@@ -168,7 +168,7 @@ const date = (value: unknown): string => {
   const candidate = text(value);
   return Number.isFinite(Date.parse(candidate)) ? candidate : new Date(0).toISOString();
 };
-function letterRecord(value: unknown): CoverLetter | null {
+function letterRecord(value: unknown): CoverLetterRecord | null {
   if (!isRecord(value) || !text(value.id) || typeof value.content !== 'string') return null;
   return {
     id: text(value.id), _pendingSync: value._pendingSync === true, title: text(value.title), company: text(value.company),
@@ -242,7 +242,7 @@ function acknowledge<T extends { id: string; updatedAt: string; _pendingSync?: b
     ? { ...item, _pendingSync: false } : item);
   try { setLocalItem(key, acknowledged); } catch { /* The pending local copy is still durable. */ }
 }
-export async function getCoverLetters(): Promise<CoverLetter[]> {
+export async function getCoverLetters(): Promise<CoverLetterRecord[]> {
   const local = localLetters();
   if (isSupabaseConfigured() && supabase) {
     try {
@@ -251,18 +251,18 @@ export async function getCoverLetters(): Promise<CoverLetter[]> {
       const remote = (data || []).map((row) => letterRecord({
         ...row, jobTitle: row.job_title, jobDescription: row.job_description, matchScore: row.match_score,
         createdAt: row.created_at, updatedAt: row.updated_at, resumeProfileId: row.resume_profile_id,
-      })).filter((item): item is CoverLetter => item !== null);
+      })).filter((item): item is CoverLetterRecord => item !== null);
       return mergeRecords(remote, local);
     } catch (error) { console.warn('Cloud read failed; using saved local letters.', error); }
   }
   return local;
 }
-export async function getCoverLetterById(id: string): Promise<CoverLetter | null> {
+export async function getCoverLetterById(id: string): Promise<CoverLetterRecord | null> {
   return (await getCoverLetters()).find((letter) => letter.id === id) || null;
 }
-export async function saveCoverLetter(letter: Partial<CoverLetter> & { title: string; content: string }): Promise<CoverLetter> {
+export async function saveCoverLetter(letter: Partial<CoverLetterRecord> & { title: string; content: string }): Promise<CoverLetterRecord> {
   const now = new Date().toISOString();
-  const saved: CoverLetter = {
+  const saved: CoverLetterRecord = {
     ...letter, _pendingSync: true, id: letter.id || crypto.randomUUID(), title: letter.title || 'Untitled Cover Letter',
     company: letter.company || 'Target Company', jobTitle: letter.jobTitle || 'Role Title',
     content: letter.content, status: normalizeStatus(letter.status), matchScore: letter.matchScore ?? 0,
@@ -280,7 +280,7 @@ export async function saveCoverLetter(letter: Partial<CoverLetter> & { title: st
   }
   return saved;
 }
-export async function updateCoverLetterStatus(id: string, status: ApplicationStatus): Promise<CoverLetter | null> {
+export async function updateCoverLetterStatus(id: string, status: ApplicationStatus): Promise<CoverLetterRecord | null> {
   const letter = await getCoverLetterById(id);
   return letter ? saveCoverLetter({ ...letter, status }) : null;
 }

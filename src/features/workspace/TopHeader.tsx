@@ -12,7 +12,7 @@ import {
   GraduationCap,
 } from 'lucide-react';
 import { isProUser } from '@/lib/usage';
-import type { AppStep } from '@/features/workspace/types';
+import type { AppStep } from './types';
 
 interface TopHeaderProps {
   activeStep: AppStep;

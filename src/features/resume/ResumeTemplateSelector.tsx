@@ -2,7 +2,7 @@
 
 import React, { useState, useEffect } from 'react';
 import { X, Check, Layout, Sparkles, Filter } from 'lucide-react';
-import { RESUME_TEMPLATES, ResumeTemplateId } from '@/lib/resumeTemplates';
+import { RESUME_TEMPLATES, ResumeTemplateId } from './resumeTemplates';
 
 interface ResumeTemplateSelectorProps {
   isOpen: boolean;

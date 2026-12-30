@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import "./globals.css";
 import { ToastProvider } from "@/components/ui/Toast";
+import { ThemeInitScript } from "@/components/layout/ThemeInitScript";
 
 const DEFAULT_APP_URL = "https://jobbeam.vercel.app";
 const APP_URL = (() => {
@@ -11,20 +12,6 @@ const APP_URL = (() => {
     return DEFAULT_APP_URL;
   }
 })();
-
-const THEME_INIT_SCRIPT = `
-(function () {
-  try {
-    var mode = localStorage.getItem('covercraft_theme_mode');
-    var accent = localStorage.getItem('covercraft_accent_preset');
-    var root = document.documentElement;
-    root.setAttribute('data-theme', mode === 'light' ? 'light' : 'dark');
-    root.setAttribute('data-accent',
-      ['electric-blue', 'violet-aurora', 'emerald-matrix', 'rose-gold'].indexOf(accent) !== -1 ? accent : 'monochrome'
-    );
-  } catch (e) {}
-})();
-`;
 
 export const metadata: Metadata = {
   metadataBase: new URL(APP_URL),
@@ -92,10 +79,8 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en" className="dark" suppressHydrationWarning>
-      <head>
-        <script dangerouslySetInnerHTML={{ __html: THEME_INIT_SCRIPT }} />
-      </head>
       <body className="bg-black text-zinc-100 antialiased selection:bg-white selection:text-black font-sans min-h-screen">
+        <ThemeInitScript />
         <ToastProvider>
           {children}
         </ToastProvider>
